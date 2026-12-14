@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дорожная карта трудоустройства</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+    color: #2d3748;
+    line-height: 1.6;
+  }
+  
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  
+  .header {
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+    animation: fadeInDown 0.6s ease;
+  }
+  
+  .header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  
+  .header .subtitle {
+    font-size: 16px;
+    opacity: 0.95;
+    font-weight: 400;
+  }
+  
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    animation: fadeInUp 0.6s ease;
+    transition: transform 0.2s ease;
+  }
+  
+  .card:hover {
+    transform: translateY(-2px);
+  }
+  
+  .card h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #1a202c;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .card h2 .icon {
+    font-size: 26px;
+  }
+  
+  /* Уведомления */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: slideIn 0.3s ease;
+  }
+  
+  .alert.success {
+    background: #f0fff4;
+    color: #22543d;
+    border-left: 4px solid #48bb78;
+  }
+  
+  .alert.error {
+    background: #fff5f5;
+    color: #742a2a;
+    border-left: 4px solid #f56565;
+  }
+  
+  /* Форма */
+  .form-group {
+    margin-bottom: 18px;
+  }
+  
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #4a5568;
+    font-size: 14px;
+  }
+  
+  select, input[type="date"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 15px;
+    background: white;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+  
+  select:focus, input[type="date"]:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+  }
+  
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #f7fafc;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+  }
+  
+  .checkbox-item:hover {
+    background: #edf2f7;
+    border-color: #e2e8f0;
+  }
+  
+  .checkbox-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #667eea;
+  }
+  
+  .checkbox-item label {
+    margin: 0;
+    cursor: pointer;
+    font-weight: 500;
+    color: #2d3748;
+    flex: 1;
+  }
+  
+  /* Блок итога */
+  .summary {
+    background: linear-gradient(135deg, #f6f8ff 0%, #eef2ff 100%);
+    border-left: 4px solid #667eea;
+    padding: 18px 22px;
+    margin-top: 20px;
+    border-radius: 10px;
+    animation: fadeIn 0.4s ease;
+  }
+  
+  .summary h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #4c51bf;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .summary-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  
+  .summary-row .label {
+    font-weight: 600;
+    color: #4a5568;
+    min-width: 140px;
+  }
+  
+  .summary-row .value {
+    color: #1a202c;
+    font-weight: 500;
+  }
+  
+  .ready-status {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(102, 126, 234, 0.2);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .ready-status.ready { color: #38a169; }
+  .ready-status.not-ready { color: #a0aec0; font-style: italic; }
+  
+  /* Бейджи */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  
+  .badge-vks {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    color: white;
+  }
+  
+  .badge-family {
+    background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+    color: white;
+  }
+  
+  .badge-reloc {
+    background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
+    color: white;
+  }
+  
+  .badge-default {
+    background: linear-gradient(135deg, #a0aec0 0%, #718096 100%);
+    color: white;
+  }
+  
+  /* Кнопки */
+  .button-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  
+  button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  button:active { transform: scale(0.97); }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+  
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    transform: translateY(-1px);
+  }
+  
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  
+  .btn-secondary {
+    background: #edf2f7;
+    color: #4a5568;
+  }
+  
+  .btn-secondary:hover {
+    background: #e2e8f0;
+  }
+  
+  .btn-ghost {
+    background: transparent;
+    color: #667eea;
+    border: 2px solid #667eea;
+  }
+  
+  .btn-ghost:hover {
+    background: #667eea;
+    color: white;
+  }
+  
+  /* Таблица */
+  .table-wrapper {
+    overflow-x: auto;
+    margin-top: 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+  }
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+  }
+  
+  thead {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+  
+  th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 14px;
+  }
+  
+  tbody tr {
+    transition: background 0.15s ease;
+  }
+  
+  tbody tr:hover {
+    background: #f7fafc;
+  }
+  
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+  
+  .code-cell {
+    font-weight: 700;
+    color: #667eea;
+    font-size: 16px;
+  }
+  
+  .date-cell {
+    font-weight: 700;
+    color: #e53e3e;
+    white-space: nowrap;
+  }
+  
+  /* Пустое состояние */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #a0aec0;
+  }
+  
+  .empty-state .emoji {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+  
+  /* Счётчик маршрутов */
+  .route-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+    margin-left: 12px;
+  }
+  
+  .info-text {
+    color: #718096;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  
+  /* Анимации */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  
+  /* Адаптивность */
+  @media (max-width: 640px) {
+    body { padding: 20px 12px; }
+    .header h1 { font-size: 24px; }
+    .card { padding: 20px; }
+    .button-group { flex-direction: column; }
+    button { width: 100%; justify-content: center; }
+    .summary-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .summary-row .label { min-width: auto; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="container">
+    <!-- Шапка -->
+    <div class="header">
+      <h1>🗺️ ИС «Дорожная карта трудоустройства»</h1>
+      <div class="subtitle">Тема №4: Выбор порядка трудоустройства</div>
+    </div>
+
+    <!-- Анкета -->
+    <div class="card">
+      <h2><span class="icon">📝</span> Заполнение и уточнение анкеты</h2>
+      
+      <div v-if="message" :class="'alert ' + msgType">
+        <span>{{ msgType === 'success' ? '✅' : '⚠️' }}</span>
+        <span>{{ message }}</span>
+      </div>
+
+      <div class="form-group">
+        <label for="citizenship">🌍 Гражданство</label>
+        <select id="citizenship" v-model="анкета.гражданство">
+          <option value="">— выберите гражданство —</option>
+          <option v-for="c in гражданства" :key="c" :value="c">{{ c }}</option>
+        </select>
+      </div>
+
+      <div class="checkbox-group">
+        <div class="checkbox-item">
+          <input type="checkbox" id="vks" v-model="анкета.статусВКС">
+          <label for="vks">⭐ Статус ВКС</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="family" v-model="анкета.членСемьиВКС">
+          <label for="family">👨‍👩‍👧 Член семьи ВКС</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="reloc" v-model="анкета.участиеВПереселении">
+          <label for="reloc">🏠 Участник программы переселения</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="entry-date">📅 Дата въезда в РФ</label>
+        <input type="date" id="entry-date" v-model="анкета.датаВъезда">
+      </div>
+
+      <!-- Итог введённых данных -->
+      <div class="summary">
+        <h3>📊 Итог введённых данных</h3>
+        <div class="summary-row">
+          <span class="label">Гражданство:</span>
+          <span class="value">{{ анкета.гражданство || "—" }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">Статус:</span>
+          <span class="value">
+            <span v-if="анкета.статусВКС" class="badge badge-vks">⭐ ВКС</span>
+            <span v-else-if="анкета.членСемьиВКС" class="badge badge-family">👨‍👩‍👧 Член семьи ВКС</span>
+            <span v-else-if="анкета.участиеВПереселении" class="badge badge-reloc">🏠 Переселенец</span>
+            <span v-else-if="анкета.гражданство" class="badge badge-default">👤 Обычный гражданин</span>
+            <span v-else style="color:#a0aec0;font-style:italic;">не определён</span>
+          </span>
+        </div>
+        <div class="summary-row">
+          <span class="label">Дата въезда:</span>
+          <span class="value">{{ анкета.датаВъезда || "—" }}</span>
+        </div>
+        <div :class="'ready-status ' + (готовоКСохранению ? 'ready' : 'not-ready')">
+          <span>{{ готовоКСохранению ? '✅' : '⚠️' }}</span>
+          <span>{{ готовоКСохранению ? 'Данные готовы к сохранению' : 'Заполните гражданство и дату въезда' }}</span>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-primary" @click="сохранитьАнкету" :disabled="!готовоКСохранению">
+          💾 Сохранить
+        </button>
+        <button class="btn-secondary" @click="отменитьАнкету">
+          ↩️ Отменить
+        </button>
+      </div>
+    </div>
+
+    <!-- Дорожная карта -->
+    <div class="card">
+      <h2>
+        <span class="icon">🗺️</span> Персональная дорожная карта
+        <span v-if="карта" class="route-counter">
+          📌 {{ карта.пункты.length }} {{ маршрутовТекст(карта.пункты.length) }}
+        </span>
+      </h2>
+
+      <div class="button-group" style="margin-top:0;margin-bottom:20px;">
+        <button class="btn-ghost" @click="получитьКарту">
+          🔄 Получить план
+        </button>
+      </div>
+
+      <div v-if="ошибкаКарта" class="alert error">
+        <span>⚠️</span>
+        <span>{{ ошибкаКарта }}</span>
+      </div>
+
+      <div v-if="карта">
+        <p class="info-text">
+          📆 Дата формирования: <b>{{ карта.датаФормирования }}</b>
+        </p>
+        <p class="info-text">
+          👤 Гражданство: <b>{{ карта.анкета.гражданство }}</b>
+        </p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+                <tr>
+                <th>Что необходимо сделать</th>
+                <th>Ожидаемый результат</th>
+                <th>Крайняя дата</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(п, index) in карта.пункты" :key="index">
+                <td>{{ п.содержание }}</td>
+                <td>{{ п.ожидаемыйРезультат }}</td>
+                <td class="date-cell">📅 {{ п.крайняяДата }}</td>
+                </tr>
+            </tbody>
+            </table>
+        </div>
+      </div>
+
+      <div v-if="!карта && !ошибкаКарта" class="empty-state">
+        <div class="emoji">📭</div>
+        <p>Нажмите «Получить план», чтобы сформировать дорожную карту</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, reactive, computed, onMounted } = Vue;
+
+createApp({
+  setup() {
+    const анкета = reactive({
+      гражданство: "",
+      статусВКС: false,
+      членСемьиВКС: false,
+      участиеВПереселении: false,
+      датаВъезда: ""
+    });
+
+    const гражданства = [
+      "Азербайджан", "Таджикистан", "Узбекистан", "Молдова",
+      "Казахстан", "Киргизия", "Армения", "Беларусь", "Германия", "Китай"
+    ];
+
+    const message = ref("");
+    const msgType = ref("success");
+    const карта = ref(null);
+    const ошибкаКарта = ref("");
+
+    const готовоКСохранению = computed(() => {
+      return анкета.гражданство && анкета.датаВъезда;
+    });
+
+    const маршрутовТекст = (n) => {
+      if (n === 1) return "маршрут";
+      if (n >= 2 && n <= 4) return "маршрута";
+      return "маршрутов";
+    };
+
+    const загрузить = async () => {
+      const r = await fetch("/api/anketa");
+      const d = await r.json();
+      Object.assign(анкета, d);
+    };
+
+    const сохранитьАнкету = async () => {
+      const r = await fetch("/api/anketa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(анкета)
+      });
+      const d = await r.json();
+      message.value = d.message;
+      msgType.value = d.ok ? "success" : "error";
+      if (d.ok) получитьКарту();
+    };
+
+    const отменитьАнкету = async () => {
+      await fetch("/api/anketa/cancel", { method: "POST" });
+      await загрузить();
+      message.value = "Заполнение отменено. Ранее сохранённые данные не изменены.";
+      msgType.value = "success";
+    };
+
+    const получитьКарту = async () => {
+      ошибкаКарта.value = "";
+      карта.value = null;
+      const r = await fetch("/api/roadmap");
+      const d = await r.json();
+      if (d.error) {
+        ошибкаКарта.value = d.message;
+      } else {
+        карта.value = d;
+      }
+    };
+
+    onMounted(загрузить);
+
+    return {
+      анкета, гражданства, message, msgType, карта, ошибкаКарта,
+      готовоКСохранению, маршрутовТекст,
+      сохранитьАнкету, отменитьАнкету, получитьКарту
+    };
+  }
+}).mount("#app");
+</script>
+</body>
+</html>
